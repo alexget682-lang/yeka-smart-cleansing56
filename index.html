@@ -1,0 +1,48 @@
+<script>
+    // --- Configuration ---
+    const OFFICE_LAT = 9.0212; 
+    const OFFICE_LON = 38.8123;
+    const SECRET = "YEKA-CLEAN-2026";
+    const employees = ["አቶ ተስፋ ክንዴ", "አቶ አለልኝ ጌታቸው", "አቶ ስንታየሁ እንዳለ", "አቶ ምንተስኖት ታምሩ", "ወ/ሮ ወደርየለሽ ደጀኔ", "አቶ አበበ መላክ", "አቶ ፀዳል ያረጋል", "ወ/ሮ ፀሃይ ሽመልስ", "አቶ አኒፍ", "አቶ ሙሉነህ", "አቶ ደምሰው መውደድ", "አቶ መኳንንት አስማረ", "ወ/ሮ ሳባ ሉሌ", "ወ/ሮ አብርኸት ተክሉ", "አቶ አማረ አብጤ", "አቶ ናትናኤል ገረመው", "አቶ ባደታ ገብሬ", "አቶ ወንዶሰን ሃዋዝ", "ወ/ሮ አበባ ገ/ማርያም", "ወ/ሮ ጥሩወርቅ አባይ", "ወ/ሮ ጎጃም አለም", "አቶ አውግቸው ኪዳኔ", "አቶ መሳፍንት ዘውዴ", "አቶ ሽመልስ ከበደ", "ወ/ሮ ራሄል ቁ1", "ራሄል ቁ2", "ወ/ሮ ሰብለ ተሾመ", "ወ/ሮ ርብቃ ታደሰ", "አቶ አዳም መዝገቡ", "አቶ አዲስ ብርሃኑ", "አቶ እሸቱ", "አቶ ኃ/ማርያም ሙሴ", "አቶ ኤፍሬም መኮነን", "ወ/ሮ ሽዋዬ ጌትዬ", "ወ/ሪት ቃልኪዳን", "አቶ አበራ ሙላት", "ወ/ሮ ዮርዳኖስ"];
+
+    let db = JSON.parse(localStorage.getItem('yeka_grey_v8')) || {};
+
+    // QR Scan Success - ካሜራ ብቻ
+    function onScanSuccess(decodedText, decodedResult) {
+        if(decodedText.trim() === SECRET) {
+            html5QrcodeScanner.clear();
+            verifyGPS();
+        } else {
+            alert("የተሳሳተ QR Code! እባክዎን የቢሮውን ትክክለኛ QR ይቃኙ።");
+        }
+    }
+
+    let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250, aspectRatio: 1.0 });
+    html5QrcodeScanner.render(onScanSuccess);
+
+    // GPS Verification
+    function verifyGPS() {
+        if (!navigator.geolocation) return alert("የእርስዎ ስልክ GPS አይደግፍም");
+        navigator.geolocation.getCurrentPosition(pos => {
+            const dist = calcDist(OFFICE_LAT, OFFICE_LON, pos.coords.latitude, pos.coords.longitude);
+            if (dist <= 0.1) { // 100 meters
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('attendance-screen').style.display = 'block';
+                showList();
+            } else {
+                document.getElementById('gps-error').style.display = 'flex';
+                document.getElementById('dist-info').innerText = `ርቀትዎ፡ ${(dist*1000).toFixed(0)} ሜትር ነው። እባክዎን ቢሮ ውስጥ ሆነው ይሞክሩ።`;
+            }
+        }, () => alert("ሎኬሽን እንዲጠቀም ፍቃድ ይስጡ!"), {enableHighAccuracy: true});
+    }
+
+    function calcDist(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2-lat1) * Math.PI/180;
+        const dLon = (lon2-lon1) * Math.PI/180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+    
+    // ... ቀሪው የኮድ ክፍል (showList, exportData, ወዘተ) እንዳለ ይቆያል
+</script>
